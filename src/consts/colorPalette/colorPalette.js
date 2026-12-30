@@ -8,7 +8,6 @@ const colors = {
 	white: '#ffffff',
 	black: '#000000',
 	green: '#6aa74e',
-	twitterBlue: '#1DA1F2',
 };
 
 const colorsRegular = {

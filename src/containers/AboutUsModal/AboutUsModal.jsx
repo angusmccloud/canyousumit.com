@@ -1,6 +1,6 @@
 import React from "react";
 import IconButton from '@mui/material/IconButton';
-import TwitterIcon from '@mui/icons-material/Twitter';
+import EmailIcon from '@mui/icons-material/Email';
 import Divider from '@mui/material/Divider';
 import { Text, Container, Modal } from '../../components';
 import { colorPalette } from '../../consts';
@@ -43,15 +43,15 @@ const AboutUsModal = (props) => {
          <IconButton
             size='small'
             edge="end"
-            aria-label="Twitter"
-            onClick = {() => window.open('https://twitter.com/connortyrrell')}
+            aria-label="Contact Connor"
+            onClick = {() => window.open('https://connortyrrell.com/contact-me/')}
             // onClick={() => setShowSettingsModal(true)}
-            style={{color: colors.twitterBlue, paddingRight: 10}}
+            style={{color: colors.textDefault, paddingRight: 10}}
           >
-            <TwitterIcon />
+            <EmailIcon />
           </IconButton>
           <Text size='M' color={colors.textDefault}>
-            Need Help? Have Feedback? Reach out to Connor on Twitter!
+            Need Help? Have Feedback? <a href="https://connortyrrell.com/contact-me/" target="_blank" rel="noopener noreferrer" style={{color: 'inherit'}}>Contact Connor</a>!
           </Text>
         </Container>
       </>
