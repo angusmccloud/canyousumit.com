@@ -17,8 +17,6 @@ const InfoModal = (props) => {
       setShowModal={props.showModal}
       minWidth={500}
       maxWidth={700}
-      minHeight={600}
-      maxHeight={1000}
     >
       <>
         <Text size='XXXL' weight='bold' color={colors.textDefault}>

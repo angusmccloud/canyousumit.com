@@ -1,18 +1,18 @@
 import React from "react";
-import { Draggable } from "react-beautiful-dnd";
+import { Draggable } from "@hello-pangea/dnd";
 import { NumberCell, Container } from '../';
 
-const DraggableCell = (item, index, squareSize, addPadding, locked) => {
+const DraggableCell = (item, index, squareSize, addPadding, locked, cellId, clickToMove) => {
   return (
     <Container style={{padding: addPadding ? squareSize * .1 : 0}} key={item.id}>
       <Draggable
         key={item.id}
         draggableId={item.id}
         index={index}
-        isDragDisabled={locked}
+        isDragDisabled={locked || clickToMove.enabled}
       >
         {(provided, snapshot) => {
-          return NumberCell(provided, snapshot, squareSize, item, locked);
+          return NumberCell(provided, snapshot, squareSize, item, locked, cellId, clickToMove);
         }}
       </Draggable>
     </Container>

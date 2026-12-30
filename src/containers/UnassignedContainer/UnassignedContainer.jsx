@@ -1,9 +1,9 @@
 import React from "react";
-import { Droppable } from "react-beautiful-dnd";
+import { Droppable } from "@hello-pangea/dnd";
 import { DraggableCell, Container } from '../../components';
 import { colorPalette, droppableCellPadding } from '../../consts';
 
-const UnassignedContainer = (cell, squareSize, gridSize, showSums) => {
+const UnassignedContainer = (cell, squareSize, gridSize, showSums, clickToMove) => {
   const colors = colorPalette();
   return (
     <Container key={cell.id}>
@@ -13,6 +13,7 @@ const UnassignedContainer = (cell, squareSize, gridSize, showSums) => {
             <Container
               {...provided.droppableProps}
               ref={provided.innerRef}
+              onClick={clickToMove.enabled ? () => clickToMove.onClick(cell.id) : undefined}
               style={{
                 background: snapshot.isDraggingOver
                   ? colors.hoverBackground
@@ -33,7 +34,7 @@ const UnassignedContainer = (cell, squareSize, gridSize, showSums) => {
               }}
             >
               {cell.items.map((item, index) => {
-                return DraggableCell(item, index, squareSize, true);
+                return DraggableCell(item, index, squareSize, true, false, cell.id, clickToMove);
               })}
               {provided.placeholder}
             </Container>

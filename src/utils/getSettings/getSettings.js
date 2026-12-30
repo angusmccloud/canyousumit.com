@@ -7,11 +7,13 @@ const getSettings = () => {
     darkMode: isDark.matches,
     lockTopCorner: true,
     showSums: true,
+    moveMode: 'drag', // 'drag' or 'click'
   }
   // let isDarkMode = isDark.matches;
   if (currentSettings) {
     // isDarkMode = currentSettings.darkMode;
-    settings = currentSettings;
+    // Settings saved before moveMode existed won't have it, so keep the default
+    settings = { moveMode: settings.moveMode, ...currentSettings };
   }
 
   return settings;

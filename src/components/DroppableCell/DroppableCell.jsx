@@ -1,10 +1,10 @@
 import React from "react";
-import { Droppable } from "react-beautiful-dnd";
+import { Droppable } from "@hello-pangea/dnd";
 import { DraggableCell } from '../../components';
 import { colorPalette, droppableCellPadding } from '../../consts';
 import { Container } from '../';
 
-const DroppableCell = (cell, squareSize, lockTopLeftCorner, won, gridSize, lockBottomRightCorner) => {
+const DroppableCell = (cell, squareSize, lockTopLeftCorner, won, gridSize, lockBottomRightCorner, clickToMove) => {
 	const colors = colorPalette();
 	return (
 		<Container
@@ -22,6 +22,7 @@ const DroppableCell = (cell, squareSize, lockTopLeftCorner, won, gridSize, lockB
 						<Container
 							{...provided.droppableProps}
 							ref={provided.innerRef}
+							onClick={clickToMove.enabled ? () => clickToMove.onClick(cell.id) : undefined}
 							style={{
 								background: snapshot.isDraggingOver
 									? colors.hoverBackground
@@ -43,7 +44,7 @@ const DroppableCell = (cell, squareSize, lockTopLeftCorner, won, gridSize, lockB
 							}}
 						>
 							{cell.items.map((item, index) => {
-								return DraggableCell(item, index, squareSize, false, (lockTopLeftCorner && cell.id === '0-0') || (lockBottomRightCorner && cell.id === `${gridSize-1}-${gridSize-1}`) || won);
+								return DraggableCell(item, index, squareSize, false, (lockTopLeftCorner && cell.id === '0-0') || (lockBottomRightCorner && cell.id === `${gridSize-1}-${gridSize-1}`) || won, cell.id, clickToMove);
 							})}
 							{provided.placeholder}
 						</Container>

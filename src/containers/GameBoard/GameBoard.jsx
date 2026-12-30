@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { DragDropContext } from "react-beautiful-dnd";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { DragDropContext } from "@hello-pangea/dnd";
 import { DroppableCell, Text, Dialog, Container } from '../../components';
 import { CircularProgress } from "@mui/material";
 import IconButton from '@mui/material/IconButton';
 import { RestartAlt, ExtensionOutlined } from '@mui/icons-material';
 import { UnassignedContainer, WinnerModal, ShowSum, ShowSumCenter } from '../../containers';
-import { generatePuzzle, dateInfo, getGameStatus, setGameStatus, getGridSize, useViewport, getSquareSize, setGameHistory, getStats, getSettings } from '../../utils';
+import { generatePuzzle, dateInfo, getGameStatus, setGameStatus, getGridSize, useViewport, getSquareSize, setGameHistory, getStats, getSettings, getNumberPositions, flyNumbers } from '../../utils';
 import ReactGA from "react-ga4";
 import { colorPalette, googleAnalyticsId, droppableCellPadding } from '../../consts';
 
@@ -22,10 +22,12 @@ const GameBoard = () => {
 	const [helpUsed, setHelpUsed] = useState(false);
 	const [showResetDialog, setShowResetDialog] = useState(false);
 	const [showHelpDialog, setShowHelpDialog] = useState(false);
+	const [selectedId, setSelectedId] = useState(null); // Number picked up in click mode
+	const positionsBeforeMove = useRef(null);
 	const settings = getSettings();
 	const lockTopLeftCorner = settings.lockTopCorner;
 
-	ReactGA.initialize([{ trackingId: googleAnalyticsId }]);
+	ReactGA.initialize([{ trackingId: googleAnalyticsId, gtagOptions: { send_page_view: false } }]);
 
 	const colors = colorPalette();
 	const gridSize = getGridSize();
@@ -52,6 +54,7 @@ const GameBoard = () => {
 			}
 		});
 
+		setSelectedId(null);
 		setCells(newCells);
 		setNumbers(puzzleNumbers);
 		setTarget(puzzleTarget);
@@ -83,7 +86,7 @@ const GameBoard = () => {
 			const puzzleInput = generatePuzzle(gridSize, true, false);
 			const { puzzleTarget } = puzzleInput;
 			setTarget(puzzleTarget);
-			checkPuzzle(newCells, puzzleTarget);
+			checkPuzzle(newCells, puzzleTarget, boardStatus.moves);
 			calcSums(newCells);
 		} else {
 			resetBoard(lockTopLeftCorner, helpUsed);
@@ -91,10 +94,24 @@ const GameBoard = () => {
 	}, []);
 
 	useEffect(() => {
+		// Board hasn't loaded yet, don't overwrite today's saved game with an empty one
+		if (cells.length === 0) return;
 		const dtInfo = dateInfo();
 		setGameStatus({ date: dtInfo.today, cells, numbers, moves, won, helpUsed });
 		setGameHistory(dtInfo.today, won, gridSize, moves);
 	}, [cells, numbers, helpUsed]);
+
+	useEffect(() => {
+		setSelectedId(null);
+	}, [settings.moveMode]);
+
+	// After a move, fly the numbers from where they were
+	useLayoutEffect(() => {
+		if (positionsBeforeMove.current) {
+			flyNumbers(positionsBeforeMove.current);
+			positionsBeforeMove.current = null;
+		}
+	}, [cells]);
 
 	const sumArray = (array) => {
 		let val = 0;
@@ -106,7 +123,7 @@ const GameBoard = () => {
 		return val;
 	};
 
-	const checkPuzzle = (checkCells, puzzleTarget = target) => {
+	const checkPuzzle = (checkCells, puzzleTarget = target, moveCount = moves) => {
 		if(checkCells) {
 			const rowTopCells = checkCells.filter(c => c.row === 0 && c.items.length > 0);
 			const rowBottomCells = checkCells.filter(c => c.row === gridSize - 1 && c.items.length > 0);
@@ -137,7 +154,7 @@ const GameBoard = () => {
 				});
 			}
 			// And update stats, winner or loser...
-			setGameHistory(dtInfo.today, winnerFlag, gridSize, moves);
+			setGameHistory(dtInfo.today, winnerFlag, gridSize, moveCount);
 		} else {
 			setPuzzleStatus({ rowTop: 0, rowBottom: 0, columnLeft: 0, columnRight: 0, corners: 0, unused: 0 });
 		}
@@ -160,6 +177,11 @@ const GameBoard = () => {
 			const movedItem = numbers.find(item => item.id === draggableId);
 			// If destination has an item, move it to unassigned
 			if (destinationCell.items.length > 0 && destinationCell !== unassignedCell) {
+				if (!positionsBeforeMove.current) {
+					// Dragging, so only the bumped number needs to fly. Start from the square, since the drag shoves the number itself out of the way
+					const square = document.querySelector(`[data-rfd-droppable-id="${destinationCell.id}"]`);
+					positionsBeforeMove.current = { [destinationCell.items[0].id]: square.getBoundingClientRect() };
+				}
 				unassignedCell.items.push(destinationCell.items[0]);
 				destinationCell.items = [];
 			}
@@ -182,10 +204,36 @@ const GameBoard = () => {
 			}
 
 			setCells(newCells);
-			checkPuzzle(newCells);
+			checkPuzzle(newCells, target, moves + 1);
 			setMoves(moves + 1);
 		}
 		// TO-DO: Let the use rearrange the ones in the unassigned bucket
+	};
+
+	// Click mode: first click picks a number, second click picks where it goes
+	const handleBoardClick = (cellId, itemId) => {
+		const locked = won || (lockTopLeftCorner && cellId === '0-0') || (helpUsed && cellId === `${gridSize - 1}-${gridSize - 1}`);
+		if (locked) return;
+		const sourceCell = cells.find((cell) => cell.items.some((item) => item.id === selectedId));
+
+		if (itemId && itemId === selectedId) {
+			// Clicked the selected number again, so put it back down
+			setSelectedId(null);
+		} else if (!sourceCell || sourceCell.id === cellId) {
+			// Nothing selected yet, or switching to another number in the bank
+			if (itemId) setSelectedId(itemId);
+		} else {
+			// Same move as dragging it there
+			positionsBeforeMove.current = getNumberPositions();
+			onDragEnd({ source: { droppableId: sourceCell.id }, destination: { droppableId: cellId }, draggableId: selectedId }, cells, setCells, checkPuzzle);
+			setSelectedId(null);
+		}
+	};
+
+	const clickToMove = {
+		enabled: settings.moveMode === 'click',
+		selectedId,
+		onClick: handleBoardClick,
 	};
 
 	const restartClickHandler = () => {
@@ -251,7 +299,7 @@ const GameBoard = () => {
 									{/* Top Row */}
 									<Container style={{ display: 'flex', alignItems: 'center' }}>
 										{cells.filter(c => c.inGrid && c.row === 0).map((cell) => {
-											return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed);
+											return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed, clickToMove);
 										})}
 									</Container>
 									{/* Middle Container */}
@@ -260,7 +308,7 @@ const GameBoard = () => {
 											{/* Left Column */}
 											<Container style={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
 												{cells.filter(c => c.inGrid && c.column === 0 && c.row !== 0 && c.row !== (gridSize - 1)).map((cell) => {
-													return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed);
+													return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed, clickToMove);
 												})}
 											</Container>
 											{/* Center Square */}
@@ -281,7 +329,7 @@ const GameBoard = () => {
 											{/* Right Column */}
 											<Container style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 												{cells.filter(c => c.inGrid && c.column === (gridSize - 1) && c.row !== 0 && c.row !== (gridSize - 1)).map((cell) => {
-													return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed);
+													return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed, clickToMove);
 												})}
 											</Container>
 										</Container>
@@ -289,7 +337,7 @@ const GameBoard = () => {
 									{/* Bottom Row */}
 									<Container style={{ display: 'flex', alignItems: 'center' }}>
 										{cells.filter(c => c.inGrid && c.row === gridSize - 1).map((cell) => {
-											return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed);
+											return DroppableCell(cell, squareSize, lockTopLeftCorner, won, gridSize, helpUsed, clickToMove);
 										})}
 									</Container>
 								</Container>
@@ -302,7 +350,7 @@ const GameBoard = () => {
 							<Container style={{ display: "flex", justifyContent: "center", height: "100%", paddingTop: squareSize * .1 }}>
 								{target !== 0 &&
 									cells.filter(c => !c.inGrid).map((cell) => {
-										return UnassignedContainer(cell, squareSize, gridSize, settings.showSums);
+										return UnassignedContainer(cell, squareSize, gridSize, settings.showSums, clickToMove);
 									})
 								}
 							</Container>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import IconButton from '@mui/material/IconButton';
-import { BarChart, HelpOutline } from '@mui/icons-material';
+import { BarChart, HelpOutlineOutlined } from '@mui/icons-material';
 import { InfoModal, StatsModal } from '../../containers';
 import { colorPalette } from '../../consts';
 import { Container } from '../../components';
@@ -38,7 +38,7 @@ const PageHeader = () => {
 							onClick={() => setShowInfoModal(true)}
 							style={{color: colors.textDefault}}
 						>
-							<HelpOutline />
+							<HelpOutlineOutlined />
 						</IconButton>
 					</Container>
 					<img src={fullNameLogo} alt="Sum It" height={50} />

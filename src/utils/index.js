@@ -12,6 +12,7 @@ import setGameHistory from "./setGameHistory/setGameHistory";
 import getStats from './getStats/getStats';
 import getSeenHowToPlay from './getSeenHowToPlay/getSeenHowToPlay';
 import setSeenHowToPlay from "./setSeenHowToPlay/setSeenHowToPlay";
+import { getNumberPositions, flyNumbers } from './flyNumbers/flyNumbers';
 import {useViewport, ViewportProvider} from './viewportProvider/viewportProvider';
 
 export {
@@ -31,4 +32,6 @@ export {
     getStats,
     getSeenHowToPlay,
     setSeenHowToPlay,
+    getNumberPositions,
+    flyNumbers,
 };

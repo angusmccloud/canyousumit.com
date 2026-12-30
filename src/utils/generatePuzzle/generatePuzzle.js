@@ -1,7 +1,7 @@
 import { v4 as uuid } from 'uuid';
-import shuffleSeed from 'shuffle-seed';
+import _ from 'lodash';
 import {dateInfo} from '../index';
-const _ = require('lodash');
+import seededShuffle from '../seededShuffle/seededShuffle';
 
 const generatePuzzle = (gridSize, topLeftCorner, bottomRightCorner) => {
 	const generateSide = (seed, sideNumber, target, cornerOne, cornerTwo, numNeeded, allNumbers) => {
@@ -24,7 +24,7 @@ const generatePuzzle = (gridSize, topLeftCorner, bottomRightCorner) => {
 			// console.log('-- Min and Max --', min, max);
 			const possibilities = _.range(min, max + 1);
 			// console.log('-- count1, count2, min, max, numNeeded, sumNeeded, possibilities --', count1, count2, min, max, numNeeded, sumNeeded);
-			const randomPossibilities = shuffleSeed.shuffle(possibilities, seed + `-side${sideNumber.toString()}-size${gridSize.toString()}-totalThisRow${totalThisRow.toString()}`);
+			const randomPossibilities = seededShuffle(possibilities, seed + `-side${sideNumber.toString()}-size${gridSize.toString()}-totalThisRow${totalThisRow.toString()}`);
 			// console.log('-- randomPossibilities --', randomPossibilities);
 			if(randomPossibilities.length === 0) {
 				// console.log('-- No possibilities --');
@@ -63,7 +63,7 @@ const generatePuzzle = (gridSize, topLeftCorner, bottomRightCorner) => {
 	// Generate a target between gridSize-squared and gridSize-cubed
 	const possibleTargets = _.range(gridSize * gridSize, gridSize * gridSize * gridSize);
 	// console.log('-- possibleTargets --', possibleTargets);
-	const puzzleTarget = shuffleSeed.shuffle(possibleTargets, seed + `-target`)[0];
+	const puzzleTarget = seededShuffle(possibleTargets, seed + `-target`)[0];
 	// Generate the corners, knowing what the target is
 	const corners = generateSide(seed, 0, puzzleTarget, 0, 0, 4, numbers);
 	// console.log('-- corners --', corners);

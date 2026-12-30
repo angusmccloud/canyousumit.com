@@ -59,8 +59,6 @@ const StatsModal = (props) => {
       setShowModal={props.showModal}
       minWidth={300}
       maxWidth={500}
-      minHeight={350}
-      maxHeight={400}
     >
       <>
         <Container>
