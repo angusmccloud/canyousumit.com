@@ -12,14 +12,14 @@ const WinnerModal = (props) => {
   const [stats, setStats] = useState(undefined);
   const [snackbarMessage, setSnackbarMessage] = useState('Copied to Clipboard');
   const { gridSize, moves, visible } = props;
-  ReactGA.initialize([{trackingId: googleAnalyticsId}]);
+  ReactGA.initialize([{trackingId: googleAnalyticsId, gtagOptions: { send_page_view: false }}]);
 
   const loadStats = () => {
     if(visible && gridSize) {
       const fetchedStats = getStats();
       const best = fetchedStats.statsByGridSize.find((g) => g.gridSize === gridSize);  
       setStats(fetchedStats);
-      setBestThisSize(best);
+      setBestThisSize(best.fewestMoves);
     }
   };
 
@@ -109,15 +109,13 @@ const WinnerModal = (props) => {
         setShowModal={props.showModal}
         minWidth={500}
         maxWidth={700}
-        minHeight={250}
-        maxHeight={300}
       >
         <Text size='XXXL' weight='bold' color={colors.textDefault}>
           You Won!
         </Text>
         <Container style={{paddingTop: 20}}>
           <Text size='XL' color={colors.textDefault}>
-            You beat today's {gridSize}x{gridSize} puzzle in {moves} moves{bestThisSize <= moves ? ', your new best!' : '!'}
+            You beat today's {gridSize}x{gridSize} puzzle in {moves} moves{moves <= bestThisSize ? ', your new best!' : '!'}
           </Text>
         </Container>
         {stats && (

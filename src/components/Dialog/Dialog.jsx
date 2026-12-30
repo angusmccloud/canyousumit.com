@@ -17,8 +17,6 @@ const Dialog = (props) => {
       setShowModal={handleForceClose}
       minWidth={300}
       maxWidth={500}
-      minHeight={100}
-      maxHeight={160}
     >
       <>
         <Container>

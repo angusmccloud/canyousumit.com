@@ -3,13 +3,22 @@ import { Text, Container } from '../';
 import { colorPalette } from '../../consts';
 // import iconWhite from '../../assets/images/iconWhite.png';
 
-const NumberCell = (provided, snapshot, squareSize, item, locked) => {
+const NumberCell = (provided, snapshot, squareSize, item, locked, cellId, clickToMove) => {
   const colors = colorPalette();
+  const selected = clickToMove.enabled && clickToMove.selectedId === item.id;
+
+  const handleClick = (event) => {
+    // Don't also trigger the click on the square (or bank) this number is sitting in
+    event.stopPropagation();
+    clickToMove.onClick(cellId, item.id);
+  };
+
   return (
     <Container
       ref={provided.innerRef}
       {...provided.draggableProps}
       {...provided.dragHandleProps}
+      onClick={clickToMove.enabled ? handleClick : undefined}
       style={{
         userSelect: "none",
         position: 'relative',
@@ -21,8 +30,9 @@ const NumberCell = (provided, snapshot, squareSize, item, locked) => {
         justifyContent: 'center',
         backgroundColor: locked ?
           colors.lockedCell
-          : colors.cell,
+          : selected ? colors.textHighlight : colors.cell,
         color: colors.white,
+        ...(clickToMove.enabled && !locked && { cursor: 'pointer' }),
         ...provided.draggableProps.style
       }}
     >

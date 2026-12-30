@@ -10,7 +10,7 @@ const HomePage = () => {
   const colors = colorPalette();
 
   useEffect(() => {
-    ReactGA.initialize([{trackingId: googleAnalyticsId}]);
+    ReactGA.initialize([{trackingId: googleAnalyticsId, gtagOptions: { send_page_view: false }}]);
     ReactGA.send({ hitType: "pageview", page: "/" });
   }, []);
 

@@ -7,8 +7,7 @@ const Modal = (props) => {
   const colors = colorPalette();
   const { width, height } = useViewport();
 
-  const { children, contentLabel, visible, setShowModal, minWidth, maxWidth, minHeight, maxHeight, ...restOfProps } = props;
-  const modalHeight = Math.max(Math.min(minHeight, height * .9), Math.min(maxHeight, height * .9));
+  const { children, contentLabel, visible, setShowModal, minWidth, maxWidth, ...restOfProps } = props;
   const modalWidth = Math.max(Math.min(minWidth, width * .9), Math.min(maxWidth, width * .9));
 
   return (
@@ -30,13 +29,12 @@ const Modal = (props) => {
           position: 'absolute',
           top: '50%',
           left: '50%',
+          right: 'auto',
+          bottom: 'auto',
           transform: 'translate(-50%, -50%)',
-          // minWidth: Math.min(minWidth, width * .9),
-          // maxWidth: Math.min(maxWidth, width * .9),
-          // minHeight: Math.min(minHeight, height * .9),
-          // maxHeight: Math.min(maxHeight, height * .9),
           width: modalWidth,
-          height: modalHeight,
+          // Height fits the content, and scrolls if it's too tall for the screen
+          maxHeight: height * .9,
           backgroundColor: colors.background,
           border: '2px solid #000',
           borderRadius: 20,
